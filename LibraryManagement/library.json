@@ -1,0 +1,24 @@
+{
+    "books": [
+        {
+            "book_id": 101,
+            "title": "xyz",
+            "author": "abc",
+            "quantity": 10
+        },
+        {
+            "book_id": 103,
+            "title": "abc",
+            "author": "het",
+            "quantity": 20
+        }
+    ],
+    "members": [
+        {
+            "member_id": 201,
+            "name": "Het",
+            "email": "vashihet812@gmail.com"
+        }
+    ],
+    "issued_books": []
+}
