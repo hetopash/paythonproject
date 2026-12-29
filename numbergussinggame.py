@@ -81,36 +81,39 @@ def mediummode():
         
 def hardmode():
     while True:
-        secret_number =  random.randint(1, 10000)
+        secret_number = random.randint(1, 10000)
         count = 0
+
         while True:
             guess = int(input("Guess the number: "))
             count += 1
-    
+
             difference = abs(secret_number - guess)
-    
+
             if secret_number == guess:
-                print("!!Congratulations! You guessed the number in ", count ," tries!!")
+                print("!!Congratulations! You guessed the number in", count, "tries!!")
                 break
+
             elif difference >= 3000:
-                if secret_number >  guess:
-                 print("Guess is Too low!!")
+                if secret_number > guess:
+                    print("Guess is Too Low!!")
                 else:
                     print("Guess is Too High!!")
-    
+
             elif difference >= 500:
-                if secret_number >  guess:
-                 print("Guess is Low!!")
+                if secret_number > guess:
+                    print("Guess is Low!!")
                 else:
                     print("Guess is High!!")
-    
+
             else:
-                if secret_number <  guess:
+                if secret_number > guess:
                     print("Guess is Little Low!!")
                 else:
                     print("Guess is Little High!!")
-        choice = input("Do you want to play again [yes/no]: ")
-                
+
+        choice = input("Do you want to play again [yes/no]: ").lower()
+
         if choice == "no":
             break
         
