@@ -90,6 +90,7 @@ def put_task(task_id: int,update_task: TaskUpdate):
         
         if is_completed == True:
             query = update(db.tasks).where(db.tasks.c.task_id == task_id).values(task_name = update_task.task_name)
+            result = connection.execute(query)
             connection.commit()
             if result.rowcount == 0:
                 raise HTTPException(
