@@ -8,19 +8,17 @@ app = FastAPI()
 
 db = database()
 
-
-# Model for creating a task
 class Task(BaseModel):
     task_name: str
 
 
-# Model for partially updating a task
 class TaskUpdate(BaseModel):
     task_name: str | None = None
     is_completed: bool | None = None
 
 
-# CREATE - Add a task
+
+
 @app.post("/tasks")
 def add_task(new_task: Task):
 
@@ -37,8 +35,7 @@ def add_task(new_task: Task):
         "task": new_task.task_name
     }
 
-
-# READ - View all tasks
+   
 @app.get("/tasks")
 def view_tasks():
 
@@ -53,22 +50,13 @@ def view_tasks():
     }
 
 
-# UPDATE - Partially update a task
 @app.patch("/tasks/{task_id}")
-def patch_task(task_id: int, updated_task: TaskUpdate):
-
-    values = updated_task.model_dump(exclude_unset=True)
-
-    if not values:
-        raise HTTPException(
-            status_code=400,
-            detail="No fields provided"
-        )
+def patch_task(task_id: int):
 
     query = (
         update(db.tasks)
         .where(db.tasks.c.task_id == task_id)
-        .values(**values)
+        .values(is_completed=True)
     )
 
     with db.engine.connect() as connection:
@@ -84,11 +72,46 @@ def patch_task(task_id: int, updated_task: TaskUpdate):
     return {
         "message": "Task updated successfully",
         "task_id": task_id,
+        "updated_fields": "is_completed = True"
+    }
+
+@app.put("/task/{task_id}")
+def put_task(task_id: int,update_task: TaskUpdate):
+    values = update_task.model_dump(exclude_unset=True)
+    if not values:
+            raise HTTPException(
+                status_code=400,
+                detail="No field provided"
+            )
+    select_query = select(db.tasks.c.is_completed).where(db.tasks.c.task_id  == task_id)
+    with db.engine.connect() as connection:
+        result = connection.execute(select_query)
+        is_completed = result.scalar_one_or_none()
+        
+        if is_completed == True:
+            query = update(db.tasks).where(db.tasks.c.task_id == task_id).values(task_name = update_task.task_name)
+            connection.commit()
+            if result.rowcount == 0:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Task not Found"
+                )
+        else:
+            query = update(db.tasks).where(db.tasks.c.task_id == task_id).values(**values)
+            result = connection.execute(query)
+            connection.commit()
+        if result.rowcount  == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="Task not found"
+            )
+    return {
+        "message": "Task Updated sucessfully",
+        "task_id": task_id,
         "updated_fields": values
     }
 
 
-# DELETE - Delete a task
 @app.delete("/tasks/{task_id}")
 def delete_task(task_id: int):
 
@@ -112,3 +135,18 @@ def delete_task(task_id: int):
         "task_id": task_id
     }
 
+@app.get("/tasks/search/{task_id}")
+def search_task(task_id: int):
+    query = select(db.tasks).where(db.tasks.c.task_id == task_id)
+    with db.engine.connect() as connection:
+        result = connection.execute(query)
+        if result.rowcount == 0:
+            raise HTTPException(
+                status_code=400,
+                detail="No Task Found"
+            )
+        task = result.mappings().all()
+    return{
+        "task" : task
+    }
+    
