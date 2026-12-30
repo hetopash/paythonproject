@@ -5,7 +5,7 @@ class Weatherapi:
         url =  "https://geocoding-api.open-meteo.com/v1/search"
         params =  {
             "name" : city_name,
-            "   count" : 1,
+            "count" : 1,
             "language" : "en",
             "format" :  "json"
         }

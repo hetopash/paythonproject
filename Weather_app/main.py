@@ -16,8 +16,8 @@ class WeatherApp:
             return
 
         weather, timezone = self.w1.get_weather(
-        city["latitude"],
-        city["longitude"]
+        city["longitude"],
+        city["latitude"] 
         )
         print("======== Weather Report ========")
         print("City:", city["city_name"])
